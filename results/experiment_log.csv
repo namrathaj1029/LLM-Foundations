@@ -1,0 +1,4 @@
+Model,Temperature,Input Tokens,Output Tokens,Latency
+qwen2.5:0.5b,0.1,40,116,5.79
+qwen2.5:0.5b,0.1,40,97,4.25
+deepseek-r1:1.5b,0.1,14,1150,70.02
