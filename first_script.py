@@ -23,7 +23,17 @@ else:
 
 prompt = input("Enter your prompt: ")
 
-temperature = float(input("Enter temperature (0.1 to 1.0): "))
+while True:
+    try:
+        temperature = float(input("Enter temperature (0.1 to 1.0): "))
+
+        if 0.1 <= temperature <= 1.0:
+            break
+        else:
+            print("Please enter a value between 0.1 and 1.0.")
+
+    except ValueError:
+        print("Invalid input! Please enter a number.")
 
 # Prepare API request
 data = {
@@ -36,8 +46,22 @@ data = {
 }
 
 # Send request
-response = requests.post(url, json=data)
-response.raise_for_status()
+try:
+    response = requests.post(url, json=data, timeout=120)
+    response.raise_for_status()
+    result = response.json()
+
+except requests.exceptions.ConnectionError:
+    print("Error: Ollama is not running. Please start Ollama.")
+    exit()
+
+except requests.exceptions.Timeout:
+    print("Error: The model took too long to respond.")
+    exit()
+
+except requests.exceptions.HTTPError as error:
+    print("API Error:", error)
+    exit()
 result = response.json()
 
 # Extract performance details
@@ -57,6 +81,7 @@ print("Output Tokens:", output_tokens)
 print("Latency:", round(latency, 2), "seconds")
 
 # Save results to CSV
+os.makedirs("results", exist_ok=True)
 file_path = os.path.join("results", "experiment_log.csv")
 
 file_exists = os.path.exists(file_path)
